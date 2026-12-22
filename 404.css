@@ -26,6 +26,8 @@
   font-size: clamp(6rem, 32vw, 11rem);
   line-height: 1;
   margin: 0.35rem 0 0.25rem;
+  /* room for the coloured edges inside the clipped box */
+  padding-inline: 0.12em;
 }
 
 .column {
@@ -44,9 +46,7 @@
   line-height: 1;
   text-align: center;
   color: var(--text);
-  text-shadow:
-    -1.5px 0 rgba(174, 53, 255, 0.35),
-    1.5px 0 rgba(38, 49, 255, 0.35);
+  text-shadow: var(--split);
 }
 
 .glitch-layer {
@@ -59,6 +59,8 @@
   opacity: 0;
   pointer-events: none;
   z-index: 2;
+  background: #000000;
+  text-shadow: var(--split-wide);
 }
 
 .glitch-layer span {
@@ -79,17 +81,9 @@
   animation: h1-burst-1 0.55s steps(7) both;
 }
 
-.slot.glitch-on .layer-a span {
-  text-shadow: -2px 0 var(--accent-1);
-}
-
 .slot.glitch-on .layer-b {
   translate: -3px 0;
   animation: h1-burst-2 0.55s steps(7) both;
-}
-
-.slot.glitch-on .layer-b span {
-  text-shadow: -2px 0 var(--accent-2);
 }
 
 .slot.burst {
@@ -115,9 +109,7 @@ html:not(.js) .slot-fallback {
   height: 1em;
   line-height: 1;
   color: var(--text);
-  text-shadow:
-    -1.5px 0 rgba(174, 53, 255, 0.35),
-    1.5px 0 rgba(38, 49, 255, 0.35);
+  text-shadow: var(--split);
 }
 
 h1 {

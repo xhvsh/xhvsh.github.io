@@ -30,6 +30,9 @@
   --accent-1: #ae35ff;
   --accent-2: #2631ff;
   --accent-grad: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  /* solid purple / blue edges like the profile picture; em so they scale with the text */
+  --split: -0.035em 0 var(--accent-1), 0.035em 0 var(--accent-2);
+  --split-wide: -0.07em 0 var(--accent-1), 0.07em 0 var(--accent-2);
   --focus: #c98bff;
   --ease: cubic-bezier(0.33, 1, 0.68, 1);
 
@@ -400,32 +403,30 @@ main {
 
 .glitch-title {
   position: relative;
-  text-shadow:
-    -1.5px 0 rgba(174, 53, 255, 0.35),
-    1.5px 0 rgba(38, 49, 255, 0.35);
+  text-shadow: var(--split);
 }
 
 .glitch-title::before,
 .glitch-title::after {
   content: attr(data-text);
   position: absolute;
-  inset: 0;
+  /* wider than the text so the coloured edges aren't cut off */
+  inset: 0 -0.12em;
+  padding: 0 0.12em;
   background: #000000;
   overflow: hidden;
   pointer-events: none;
   color: var(--text);
-  text-shadow: none;
+  text-shadow: var(--split-wide);
   display: none;
 }
 
 .glitch-title::before {
   translate: 3px 0;
-  text-shadow: -2px 0 var(--accent-1);
 }
 
 .glitch-title::after {
   translate: -3px 0;
-  text-shadow: -2px 0 var(--accent-2);
 }
 
 .glitch-title.burst {
