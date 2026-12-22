@@ -30,9 +30,9 @@
   --accent-1: #ae35ff;
   --accent-2: #2631ff;
   --accent-grad: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-  /* solid purple / blue edges like the profile picture; em so they scale with the text */
-  --split: -0.035em 0 var(--accent-1), 0.035em 0 var(--accent-2);
-  --split-wide: -0.07em 0 var(--accent-1), 0.07em 0 var(--accent-2);
+  /* solid edges, purple to the top left and blue to the bottom right; em so they scale with the text */
+  --split: -0.035em -0.025em var(--accent-1), 0.035em 0.025em var(--accent-2);
+  --split-wide: -0.07em -0.03em var(--accent-1), 0.07em 0.03em var(--accent-2);
   --focus: #c98bff;
   --ease: cubic-bezier(0.33, 1, 0.68, 1);
 
