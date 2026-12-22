@@ -74,7 +74,14 @@ function avatarGlitch() {
   if (!ctx) return null;
   const frame = document.createElement("canvas");
   const fctx = frame.getContext("2d");
-  let channels = [];
+  let layers = null;
+
+  const layer = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c.getContext("2d");
+  };
 
   const build = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -83,26 +90,31 @@ function avatarGlitch() {
     if (!w || !h) return false;
     canvas.width = frame.width = w;
     canvas.height = frame.height = h;
-    for (let i = channels.length; i < 3; i++) {
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      channels.push(c);
+    // cut the figure out of its black background, then make a purple and a blue copy of it
+    const figure = layer(w, h);
+    figure.drawImage(img, 0, 0, w, h);
+    const image = figure.getImageData(0, 0, w, h);
+    const px = image.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const a = Math.max(px[i], px[i + 1], px[i + 2]);
+      if (a) for (let c = 0; c < 3; c++) px[i + c] = (px[i + c] * 255) / a;
+      px[i + 3] = a;
     }
-    const paints = ["#ff0000", "#00ff00", "#0000ff"];
-    channels.forEach((c, i) => {
-      c.width = w;
-      c.height = h;
-      const cx = c.getContext("2d");
-      cx.globalCompositeOperation = "source-over";
-      cx.clearRect(0, 0, w, h);
-      cx.drawImage(img, 0, 0, w, h);
-      cx.globalCompositeOperation = "multiply";
-      cx.fillStyle = paints[i];
-      cx.fillRect(0, 0, w, h);
-      cx.globalCompositeOperation = "destination-in";
-      cx.drawImage(img, 0, 0, w, h);
-    });
+    figure.putImageData(image, 0, 0);
+    const tint = (color) => {
+      const copy = layer(w, h);
+      copy.drawImage(figure.canvas, 0, 0);
+      copy.globalCompositeOperation = "source-in";
+      copy.fillStyle = color;
+      copy.fillRect(0, 0, w, h);
+      return copy.canvas;
+    };
+    const accents = getComputedStyle(document.documentElement);
+    layers = {
+      figure: figure.canvas,
+      purple: tint(accents.getPropertyValue("--accent-1").trim()),
+      blue: tint(accents.getPropertyValue("--accent-2").trim()),
+    };
     return true;
   };
 
@@ -122,7 +134,7 @@ function avatarGlitch() {
   window.addEventListener("resize", resizeDebounced);
 
   const burst = () => {
-    if (!channels.length) return;
+    if (!layers) return;
     const w = canvas.width;
     const h = canvas.height;
     const start = performance.now();
@@ -135,14 +147,11 @@ function avatarGlitch() {
       }
       const jy = () => (Math.random() - 0.5) * e * h * 0.025;
       const split = e * w * (0.018 + Math.random() * 0.02);
-      fctx.globalCompositeOperation = "lighter";
-      fctx.clearRect(0, 0, w, h);
-      fctx.drawImage(channels[0], -split, jy());
-      fctx.globalAlpha = 0.65;
-      fctx.drawImage(channels[2], -split * 0.55, jy());
-      fctx.globalAlpha = 1;
-      fctx.drawImage(channels[1], 0, 0);
-      fctx.drawImage(channels[2], split, jy());
+      fctx.fillStyle = "#000";
+      fctx.fillRect(0, 0, w, h);
+      fctx.drawImage(layers.purple, -split, jy());
+      fctx.drawImage(layers.blue, split, jy());
+      fctx.drawImage(layers.figure, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(frame, 0, 0);
       const tears = 2 + ((Math.random() * 4) | 0);

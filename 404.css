@@ -17,11 +17,10 @@
   position: relative;
   display: flex;
   justify-content: center;
-  gap: 0.04em;
+  gap: 0.1em;
   overflow: hidden;
   --digit-w: 0.62em;
   font-weight: 700;
-  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   font-size: clamp(6rem, 32vw, 11rem);
   line-height: 1;
@@ -54,7 +53,7 @@
   inset: 0;
   display: flex;
   justify-content: center;
-  gap: 0.04em;
+  gap: 0.1em;
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
@@ -117,7 +116,7 @@ h1 {
   font-size: clamp(1.9rem, 6.5vw, 3rem);
   line-height: 1.05;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
