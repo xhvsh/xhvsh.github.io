@@ -13,15 +13,40 @@
 
     <!-- silly discord stuff -->
     <meta property="og:title" content="xhvsh" />
-    <meta property="og:description" content="I build Discord bots, web apps, game mods and plugins. See what's live and where to find me." />
+    <meta property="og:description" content="I build Discord bots, web apps, game mods and plugins." />
     <meta property="og:url" content="https://xhv.sh/" />
     <meta property="og:site_name" content="xhv.sh" />
-    <meta property="og:image" content="https://xhv.sh/img/og-banner.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="xhvsh logo and name on a black background" />
+    <meta property="og:image" content="https://xhv.sh/img/og.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="xhvsh logo" />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
+    <!-- custom discord card, the og tags above are the fallback: https://docs.discord.com/developers/link-previews/component-embeds -->
+    <script id="discord:component-embed" type="application/json">
+      {
+        "component": {
+          "type": 17,
+          "components": [
+            {
+              "type": 9,
+              "components": [
+                { "type": 10, "content": "## [xhvsh](https://xhv.sh/)\nI build Discord bots, web apps, game mods and plugins." }
+              ],
+              "accessory": { "type": 11, "media": { "url": "https://xhv.sh/img/og.png" }, "description": "xhvsh logo" }
+            },
+            {
+              "type": 1,
+              "components": [
+                { "type": 2, "style": 5, "label": "Projects", "url": "https://xhv.sh/#projects" },
+                { "type": 2, "style": 5, "label": "GitHub", "url": "https://github.com/xhvsh" },
+                { "type": 2, "style": 5, "label": "Message me", "url": "https://discord.com/users/1301345826143997954" }
+              ]
+            }
+          ]
+        }
+      }
+    </script>
     <meta name="theme-color" content="#000000" />
 
     <link rel="preload" href="/fonts/geist-latin-v5.woff2" as="font" type="font/woff2" crossorigin />
