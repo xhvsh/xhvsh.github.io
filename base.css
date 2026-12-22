@@ -241,13 +241,22 @@ main {
 
 .clock .digit-strip {
   display: inline-flex;
+  letter-spacing: 0;
 }
 
+/* fixed widths, so neither the current digit nor the font can move the colons */
 .clock .digit-slot {
   display: block;
+  flex: none;
+  width: 0.62em;
+  text-align: center;
   position: relative;
   height: 1em;
   overflow: hidden;
+}
+
+.clock .digit-slot:nth-child(3n) {
+  width: 0.3em;
 }
 
 .clock .digit-reel {
@@ -308,7 +317,6 @@ main {
 .btn-primary {
   border-color: transparent;
   background: var(--accent-grad) border-box;
-  box-shadow: 0 8px 24px -10px rgba(174, 53, 255, 0.7);
 }
 
 .btn-ghost {
@@ -319,8 +327,6 @@ main {
 
 .btn-primary:focus-visible {
   filter: brightness(1.12);
-  box-shadow:
-    0 12px 30px -10px rgba(174, 53, 255, 0.85);
 }
 
 .btn:active {
@@ -339,8 +345,6 @@ main {
 
   .btn-primary:hover {
     filter: brightness(1.12);
-    box-shadow:
-      0 12px 30px -10px rgba(174, 53, 255, 0.85);
   }
 
   .btn-primary:hover .btn-arrow .icon {

@@ -21,50 +21,39 @@ if (location.hash) {
   });
 }
 
-const workshopTag = document.getElementById("workshop-tag");
-const workshopCount = document.getElementById("workshop-count");
-if (workshopTag && workshopCount) {
-  fetch("/api/workshop")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (!data || typeof data.subscribers !== "number") return;
-      workshopCount.textContent = data.subscribers.toLocaleString("en-US");
-      workshopTag.hidden = false;
-    })
-    .catch(() => {});
+// project stats: the label is always there, only the number swaps in for the spinner
+function loadStat(rowId, numberId, url, options, read) {
+  const row = document.getElementById(rowId);
+  const number = document.getElementById(numberId);
+  if (!row || !number) return;
+  const show = (value) => {
+    number.textContent = Number.isFinite(value) ? value.toLocaleString("en-US") : "–";
+    row.removeAttribute("aria-busy");
+  };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  fetch(url, { ...options, signal: controller.signal })
+    .then((r) => (r.ok ? read(r) : null))
+    .then(show, () => show(null))
+    .finally(() => clearTimeout(timeout));
 }
 
-const vsStats = document.getElementById("vs-stats");
-const vsAccounts = document.getElementById("vs-accounts");
-if (vsStats && vsAccounts) {
-  fetch("/valorant-shop/api/stats")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (!data || !data.ok) return;
-      if (typeof data.accounts === "number") vsAccounts.textContent = data.accounts.toLocaleString("en-US");
-      vsStats.hidden = false;
-    })
-    .catch(() => {});
-}
+loadStat("workshop-tag", "workshop-count", "/api/workshop", {}, async (r) => (await r.json()).subscribers);
+
+loadStat("vs-stats", "vs-accounts", "/valorant-shop/api/stats", {}, async (r) => {
+  const data = await r.json();
+  return data.ok ? data.accounts : null;
+});
 
 // miaucraft player count: public players table, anon (publishable) key, count only
-const mcStats = document.getElementById("mc-stats");
-const mcPlayers = document.getElementById("mc-players");
-if (mcStats && mcPlayers) {
-  const sb = "https://qxgpsutkthtuejjrnywg.supabase.co/rest/v1";
-  const key = "sb_publishable_PxAxkWvN8EEiOt_MOSzMqA_ZmRG4oqF";
-  fetch(`${sb}/players?select=id&hidden=eq.false&merged_into=is.null`, {
-    method: "HEAD",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: "count=exact" },
-  })
-    .then((r) => {
-      const total = r.ok ? Number((r.headers.get("content-range") || "").split("/")[1]) : NaN;
-      if (!Number.isFinite(total)) return;
-      mcPlayers.textContent = total.toLocaleString("en-US");
-      mcStats.hidden = false;
-    })
-    .catch(() => {});
-}
+const sbKey = "sb_publishable_PxAxkWvN8EEiOt_MOSzMqA_ZmRG4oqF";
+loadStat(
+  "mc-stats",
+  "mc-players",
+  "https://qxgpsutkthtuejjrnywg.supabase.co/rest/v1/players?select=id&hidden=eq.false&merged_into=is.null",
+  { method: "HEAD", headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, Prefer: "count=exact" } },
+  (r) => parseInt((r.headers.get("content-range") || "").split("/")[1], 10),
+);
 
 // kickers decode once on load; the lede stays readable immediately
 [...document.querySelectorAll(".section-kicker")].forEach((el, i) => {

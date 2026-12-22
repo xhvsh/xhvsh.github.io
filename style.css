@@ -240,6 +240,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* room for the expected number (--stat-width), so the label doesn't move when it replaces the spinner */
+.stat-num {
+  display: inline-block;
+  min-width: var(--stat-width, 2ch);
+  text-align: center;
+}
+
+.stat-spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--text);
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: stat-spin 0.7s linear infinite;
+}
+
+@keyframes stat-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 .project-actions {
   display: grid;
   grid-auto-flow: column;
