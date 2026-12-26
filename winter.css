@@ -172,3 +172,9 @@ html:not(.winter) .winter-only {
   -webkit-user-select: none;
   user-select: none;
 }
+
+.snow-heart {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
+}

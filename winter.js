@@ -9,6 +9,30 @@
   const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
+  // drawn by the processor: right for small pictures that rarely change. on the graphics card every new kind of
+  // shape can cost a tenth of a second the first time it is drawn
+  const small = { willReadFrequently: true };
+
+  // the two layers that cover the window are drawn by the graphics card, and only from ready made pictures.
+  // they never get more than this many pixels, big screens would be slow
+  const layerScale = (most) => Math.min(dpr(), most, Math.sqrt(4200000 / (root.clientWidth * window.innerHeight)));
+
+  function picture(size, paint) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d", small);
+    ctx.translate(size / 2, size / 2);
+    paint(ctx, size / 2);
+    return canvas;
+  }
+
+  const dot = picture(32, (ctx, r) => {
+    ctx.fillStyle = "#eef4ff";
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 1, 0, 6.283);
+    ctx.fill();
+  });
+
   const pointer = { x: -999, y: -999, lastX: -999, lastY: -999, moved: false };
 
   // falling snow
@@ -42,7 +66,7 @@
   function sizeSky() {
     const w = root.clientWidth;
     const h = window.innerHeight;
-    const scale = Math.min(dpr(), 1.5);
+    const scale = layerScale(1.5);
     const count = clamp(Math.round((w * h) / 12000), 28, 170);
     if (w !== skyW || !flakes.length) {
       skyW = w;
@@ -67,22 +91,21 @@
     });
   }
 
-  function crystal(f, size) {
-    skyCtx.save();
-    skyCtx.translate(f.x, f.y);
-    skyCtx.rotate(f.phase * 0.4);
-    skyCtx.beginPath();
+  const crystal = picture(48, (ctx, r) => {
+    const size = r - 3;
+    ctx.strokeStyle = "#e8f1ff";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
     for (let i = 0; i < 6; i++) {
-      skyCtx.rotate(Math.PI / 3);
-      skyCtx.moveTo(0, 0);
-      skyCtx.lineTo(0, -size);
-      skyCtx.moveTo(-size * 0.28, -size * 0.85);
-      skyCtx.lineTo(0, -size * 0.55);
-      skyCtx.lineTo(size * 0.28, -size * 0.85);
+      ctx.rotate(Math.PI / 3);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -size);
+      ctx.moveTo(-size * 0.28, -size * 0.85);
+      ctx.lineTo(0, -size * 0.55);
+      ctx.lineTo(size * 0.28, -size * 0.85);
     }
-    skyCtx.stroke();
-    skyCtx.restore();
-  }
+    ctx.stroke();
+  });
 
   function drawSky(dt, now) {
     const scroll = window.scrollY;
@@ -91,9 +114,6 @@
     const wind = Math.sin(now / 7000) * 9 + Math.sin(now / 2900) * 4;
     const near = quiet.filter((q) => q.b > scroll - 30 && q.t < scroll + skyH + 30);
     skyCtx.clearRect(0, 0, skyW, skyH);
-    skyCtx.fillStyle = "#e8f1ff";
-    skyCtx.strokeStyle = "#e8f1ff";
-    skyCtx.lineWidth = 0.9;
     for (const f of flakes) {
       f.phase += dt * 0.8;
       f.x += (wind * (0.4 + f.depth) + Math.sin(f.phase) * f.sway) * dt;
@@ -115,11 +135,14 @@
       }
       skyCtx.globalAlpha = f.alpha * (0.12 + 0.88 * clear);
       if (f.crystal) {
-        crystal(f, 2.5 + f.r * 1.3);
+        const size = 2.8 + f.r * 1.45;
+        skyCtx.save();
+        skyCtx.translate(f.x, f.y);
+        skyCtx.rotate(f.phase * 0.4);
+        skyCtx.drawImage(crystal, -size, -size, size * 2, size * 2);
+        skyCtx.restore();
       } else {
-        skyCtx.beginPath();
-        skyCtx.arc(f.x, f.y, f.r, 0, 6.283);
-        skyCtx.fill();
+        skyCtx.drawImage(dot, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
       }
     }
     skyCtx.globalAlpha = 1;
@@ -131,7 +154,7 @@
 
   const STEP = 3;
   const PAD = 28; // room above the edge for piles
-  const SIDE = 12; // and beside it for the glint: less than the page margin, or phones could scroll sideways
+  const SIDE = 12; // and beside it: less than the page margin, or phones could scroll sideways
   const caps = [];
   let live = []; // the ones on screen
 
@@ -144,9 +167,9 @@
     else host.prepend(canvas);
     const cap = {
       el, host, canvas, depth,
-      ctx: canvas.getContext("2d"),
+      ctx: canvas.getContext("2d", small),
       seed: Math.random() * 100,
-      heights: [], full: [], packed: [], edge: [], left: 0, top: 0, clean: false, glint: 0,
+      heights: [], full: [], packed: [], edge: [], left: 0, top: 0,
       width: 0, spill: 0, loose: false, wait: 0, grown: 0, at: performance.now(),
       pad: PAD, side: SIDE, most: Math.min(8 + depth * 1.6, 22), // the highest pile it can hold
       settle: 9, // seconds to full height
@@ -231,19 +254,6 @@
     ctx.lineTo(px(n - 1), pad + edge[n - 1]);
     for (let i = n - 1; i > 0; i--) ctx.quadraticCurveTo(px(i), low(i), (px(i) + px(i - 1)) / 2, (low(i) + low(i - 1)) / 2);
     ctx.fill();
-    if (cap.glint <= 0) return;
-    const at = side + (1 - cap.glint / 0.7) * (width + 120) - 60;
-    const shine = ctx.createLinearGradient(at - 60, 0, at + 60, 0);
-    shine.addColorStop(0, "rgba(174, 53, 255, 0)");
-    shine.addColorStop(0.3, "#ae35ff");
-    shine.addColorStop(0.5, "#ffffff");
-    shine.addColorStop(0.7, "#2631ff");
-    shine.addColorStop(1, "rgba(38, 49, 255, 0)");
-    ctx.strokeStyle = shine;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) ctx.lineTo(px(i), pad + edge[i]);
-    ctx.stroke();
   }
 
   // the end of the page, under the footer: whatever isn't caught on the way down piles up here. nothing settles
@@ -253,9 +263,9 @@
   floorCanvas.setAttribute("aria-hidden", "true");
   document.body.append(floorCanvas);
   const floor = {
-    floor: true, el: floorCanvas, canvas: floorCanvas, ctx: floorCanvas.getContext("2d"), depth: 20, seed: 3,
+    floor: true, el: floorCanvas, canvas: floorCanvas, ctx: floorCanvas.getContext("2d", small), depth: 20, seed: 3,
     heights: [], full: [], packed: [], edge: [], left: 0, top: 0, width: 0, spill: 0, loose: false, wait: 0, grown: 0,
-    at: 0, pad: 72, side: 0, most: 46, settle: 1, visible: true, dirty: false, clean: true, glint: 0,
+    at: 0, pad: 72, side: 0, most: 46, settle: 1, visible: true, dirty: false,
   };
   caps.push(floor);
   seen?.observe(floorCanvas);
@@ -304,7 +314,7 @@
   const radiusOf = (amount) => Math.sqrt((amount * STEP) / Math.PI);
 
   function sizeAir() {
-    const scale = dpr();
+    const scale = layerScale(2);
     air.width = Math.round(root.clientWidth * scale);
     air.height = Math.round(window.innerHeight * scale);
     airCtx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -356,6 +366,12 @@
       g.life -= dt;
       g.x += g.vx * dt;
       g.y += g.vy * dt;
+      // it comes off the side of the window, so that it lands and doesn't fall forever next to the page
+      const wall = root.clientWidth - 1;
+      if (g.x < 1 || g.x > wall) {
+        g.x = clamp(g.x, 1, wall);
+        g.vx *= -0.2;
+      }
       if (!g.amount || g.vy <= 0) continue;
       for (const cap of live) {
         const i = Math.round((g.x - cap.left) / STEP);
@@ -383,8 +399,28 @@
   let ball = null; // the one in the hand
   let thrown = [];
 
+  // a few different ball shapes, each painted once in white, purple and blue
+  const SHAPES = [0.07, 0.19, 0.31, 0.46, 0.58, 0.72, 0.85, 0.94];
+  const REACH = 1.08; // the outline goes a little further out than the radius
+  const painted = new Map();
+
+  function ballPictures(seed) {
+    if (!painted.has(seed)) {
+      const size = Math.ceil(72 * dpr() * REACH);
+      const r = size / 2 / REACH;
+      const flat = (color) =>
+        picture(size, (ctx) => {
+          ctx.fillStyle = color;
+          Snowman.outline(ctx, 0, 0, r, seed, 0);
+          ctx.fill();
+        });
+      painted.set(seed, [flat("#ae35ff"), flat("#2631ff"), picture(size, (ctx) => Snowman.ball(ctx, 0, 0, r, seed))]);
+    }
+    return painted.get(seed);
+  }
+
   const newBall = (x, y, amount) => ({
-    x, y, vx: 0, vy: 0, amount, r: radiusOf(amount), spin: Math.random() * 6, seed: Math.random(), gripX: 0, gripY: 0, tall: 0,
+    x, y, vx: 0, vy: 0, amount, r: radiusOf(amount), seed: SHAPES[(Math.random() * SHAPES.length) | 0], gripX: 0, gripY: 0, tall: 0,
   });
   const foot = (b) => (b.man ? b.tall / 2 : b.r);
 
@@ -441,7 +477,8 @@
   function nudge(cap, distance) {
     if (reducedMotion) return;
     const parts = stacks.filter((s) => s.cap === cap).map((s) => s.canvas);
-    if (!cap.floor) parts.push(cap.el);
+    // moving a whole project card would mean painting it again, so there only the snow jumps
+    if (!cap.floor && cap.depth < 9) parts.push(cap.el);
     if (cap.host !== cap.el && !cap.floor) parts.push(cap.canvas);
     for (const part of parts) {
       part.animate([{ translate: "0 0" }, { translate: `0 ${distance}px`, offset: 0.25 }, { translate: `0 ${-distance * 0.3}px`, offset: 0.6 }, { translate: "0 0" }], {
@@ -491,6 +528,8 @@
     }
     canvas.style.left = `${s.x - half}px`;
     canvas.style.top = `${s.y - up}px`;
+    s.half = half;
+    s.up = up;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, half * 2, up + 6);
     ctx.translate(half, up);
@@ -517,7 +556,7 @@
     s.canvas.animate([{ scale: "1.07 0.92" }, { scale: "0.97 1.04", offset: 0.45 }, { scale: "1 1" }], { duration: 320, easing: "ease-out" });
   }
 
-  const partOf = (b, dx) => ({ r: b.r, dx, seed: b.seed, spin: b.spin });
+  const partOf = (b, dx) => ({ r: b.r, dx, seed: b.seed });
 
   function putDown(b, goal) {
     let s = goal.stack;
@@ -537,7 +576,7 @@
       const canvas = document.createElement("canvas");
       yard.append(canvas);
       s = {
-        canvas, ctx: canvas.getContext("2d"), cap: goal.cap, x: goal.x, y: goal.cap.top,
+        canvas, ctx: canvas.getContext("2d", small), cap: goal.cap, x: goal.x, y: goal.cap.top,
         share: (goal.x - goal.cap.left) / goal.cap.width,
         parts: b.man ? b.man.parts : [partOf(b, 0)],
         look: b.man ? b.man.look : null, turn: b.man?.turn, dressed: 1,
@@ -641,7 +680,7 @@
       b = newBall(s.x, 0, 0);
       b.tall = at[2] + head.r;
       b.y = s.y - b.tall / 2;
-      b.man = { parts: s.parts, look: s.look, turn: s.turn };
+      b.man = { parts: s.parts, look: s.look, turn: s.turn, shown: s };
       b.r = s.parts[0].r;
       b.amount = s.parts.reduce((sum, p) => sum + (p.r * p.r * Math.PI) / STEP, 0);
       b.gripX = x - b.x;
@@ -651,7 +690,6 @@
     const p = s.parts.pop();
     b = newBall(s.x + p.dx, s.y - at[at.length - 1], (p.r * p.r * Math.PI) / STEP);
     b.seed = p.seed;
-    b.spin = p.spin;
     if (s.parts.length) drawStack(s);
     else removeStack(s);
     return b;
@@ -665,7 +703,7 @@
       s.parts = s.rough.map((p, k) => ({
         r: p.r + (s.shape[k].r - p.r) * t,
         dx: p.dx + (s.shape[k].dx - p.dx) * t,
-        seed: p.seed, spin: p.spin,
+        seed: p.seed,
       }));
       drawStack(s);
       if (s.dressed === 1) {
@@ -680,9 +718,9 @@
 
   let pairs = [];
   let pairsDue = false;
-  let hearts = [];
 
   // a small heart in big pixels: r is red, w the shine, d the shade
+  // it moves by itself as an element, so a couple costs nothing while nobody plays
   const heart = document.createElement("canvas");
   heart.width = 7;
   heart.height = 6;
@@ -694,22 +732,35 @@
       ctx.fillRect(x, y, 1, 1);
     });
   });
+  const heartPicture = heart.toDataURL();
 
   function addHeart(pair) {
-    if (hearts.length > 80) return;
     // they take turns, so both get the same number, and each one's hearts go left, right and middle
     const n = pair.given++;
     const man = pair.both[n % 2];
     const wide = man.parts[0].r;
     const spot = [-0.75, 0.75, 0][(n >> 1) % 3] * wide;
     const top = Snowman.levels(man.parts)[2] + man.parts[2].r;
-    const span = 1.3 + Math.random() * 0.7;
-    hearts.push({
-      x: clamp(man.x + spot + (Math.random() - 0.5) * wide * 0.3, 10, root.clientWidth - 10),
-      y: man.y - top - Math.random() * 14, // above the face
-      size: Math.random() < 0.5 ? 2 : 2.5,
-      phase: Math.random() * 6, life: span, span,
-    });
+    const size = Math.random() < 0.5 ? 2 : 2.5;
+    const el = document.createElement("img");
+    el.src = heartPicture;
+    el.alt = "";
+    el.className = "snow-heart";
+    el.width = 7 * size;
+    el.height = 6 * size;
+    el.style.left = `${clamp(man.x + spot + (Math.random() - 0.5) * wide * 0.3, 10, root.clientWidth - 10) - 3.5 * size}px`;
+    el.style.top = `${man.y - top - Math.random() * 14 - 3 * size}px`; // above the face
+    yard.append(el);
+    const sway = (Math.random() < 0.5 ? -1 : 1) * 4;
+    el.animate(
+      [
+        { transform: "scale(0.2)", opacity: 1 },
+        { transform: `translate(${sway}px, -8px)`, opacity: 1, offset: 0.14 },
+        { transform: `translate(${-sway}px, -34px)`, opacity: 1, offset: 0.65 },
+        { transform: `translate(${sway / 2}px, -54px)`, opacity: 0 },
+      ],
+      { duration: 1300 + Math.random() * 700, fill: "forwards" },
+    ).onfinish = () => el.remove();
   }
 
   function findPairs() {
@@ -761,13 +812,6 @@
       pair.due = pair.fresh > 0 ? 0.16 : 2 + Math.random() * 1.5;
       pair.fresh--;
     }
-    for (const p of hearts) {
-      p.life -= dt;
-      p.phase += dt * 3;
-      p.y -= 34 * dt;
-      p.x += Math.sin(p.phase) * 7 * dt;
-    }
-    hearts = hearts.filter((p) => p.life > 0);
   }
 
   function land(b, cap, speed) {
@@ -871,56 +915,46 @@
       airCtx.translate(b.gripX, b.gripY);
       airCtx.rotate(clamp(b.vx / 2600, -0.4, 0.4));
       airCtx.translate(-b.gripX, b.tall / 2 - b.gripY);
-      Snowman.draw(airCtx, b.man.parts, b.man.look, 1, b.man.turn);
+      const { canvas, half, up } = b.man.shown;
+      airCtx.drawImage(canvas, -half, -up, half * 2, up + 6);
       airCtx.restore();
       return;
     }
     b.r += (radiusOf(b.amount) - b.r) * Math.min(1, dt * 18);
     if (b.r < 1) return airCtx.restore();
-    b.spin += (b.vx / Math.max(b.r, 8)) * dt * 0.5;
     const angle = Math.atan2(b.vy, b.vx);
     const stretch = clamp(speed / 5200, 0, 0.2);
     // the same purple and blue edges as the title, further apart the faster it goes
     const split = clamp(speed / 260, 0, 1) * (1 + b.r * 0.07);
-    for (const [color, side] of [["#ae35ff", -1], ["#2631ff", 1]]) {
-      airCtx.fillStyle = color;
-      Snowman.outline(airCtx, side * split, side * split * 0.5, b.r, b.seed, b.spin);
-      airCtx.fill();
+    const [purple, blue, white] = ballPictures(b.seed);
+    const out = b.r * REACH;
+    if (split > 0.3) {
+      airCtx.drawImage(purple, -split - out, -split * 0.5 - out, out * 2, out * 2);
+      airCtx.drawImage(blue, split - out, split * 0.5 - out, out * 2, out * 2);
     }
     airCtx.rotate(angle);
     airCtx.scale(1 + stretch, 1 - stretch);
     airCtx.rotate(-angle);
-    Snowman.ball(airCtx, 0, 0, b.r, b.seed, b.spin);
+    airCtx.drawImage(white, -out, -out, out * 2, out * 2);
     airCtx.restore();
   }
 
   function drawAir(dt) {
-    const busy = grains.length || ball || thrown.length || hearts.length;
+    const busy = grains.length || ball || thrown.length;
     if (!busy && !airUsed) return;
     if (airUsed !== Boolean(busy)) air.style.display = busy ? "block" : "none";
     airUsed = Boolean(busy);
     const scroll = window.scrollY;
     airCtx.clearRect(0, 0, root.clientWidth, window.innerHeight);
-    airCtx.fillStyle = "#f2f7ff";
-    airCtx.beginPath();
     for (const g of grains) {
       const y = g.y - scroll;
       if (y < -20 || y > window.innerHeight + 20) continue;
-      // powder shrinks instead of fading, so one fill draws them all
+      // powder shrinks instead of fading
       const size = g.amount ? g.r : g.r * Math.min(1, (g.life / g.span) * 2.5);
-      airCtx.moveTo(g.x + size, y);
-      airCtx.arc(g.x, y, size, 0, 6.283);
+      airCtx.drawImage(dot, g.x - size, y - size, size * 2, size * 2);
     }
-    airCtx.fill();
     for (const b of thrown) drawBall(b, dt);
     if (ball) drawBall(ball, dt);
-    airCtx.imageSmoothingEnabled = false;
-    for (const p of hearts) {
-      const grow = Math.min(1, (p.span - p.life) * 7) * p.size;
-      airCtx.globalAlpha = Math.min(1, p.life * 3);
-      airCtx.drawImage(heart, Math.round(p.x - grow * 3.5), Math.round(p.y - scroll - grow * 3), grow * 7, grow * 6);
-    }
-    airCtx.globalAlpha = 1;
   }
 
   // touched snow: it may slide, it has to be drawn again, and new snow waits a moment
@@ -1014,21 +1048,6 @@
     cap.dirty = true;
   }
 
-  // swept clean: a glint runs along the edge
-  function checkClean(cap) {
-    if (cap.floor) return;
-    let left = 0;
-    let whole = 0;
-    for (let i = 0; i < cap.heights.length; i++) {
-      left += cap.heights[i];
-      whole += cap.full[i];
-    }
-    if (left > whole * 0.5) cap.clean = false;
-    if (cap.clean || left > whole * 0.12) return;
-    cap.clean = true;
-    cap.glint = reducedMotion ? 0 : 0.7;
-  }
-
   function overSnow(x, y, slack) {
     return live.some((cap) => {
       const i = Math.round((x - cap.left) / STEP);
@@ -1070,10 +1089,7 @@
     const gone = (now - cap.at) / 1000;
     cap.at = now;
     const { heights, full, packed } = cap;
-    if (cap.loose) {
-      slide(cap);
-      checkClean(cap);
-    }
+    if (cap.loose) slide(cap);
     const waited = Math.min(cap.wait, gone);
     cap.wait -= waited;
     cap.grown += gone - waited;
@@ -1089,10 +1105,6 @@
         cap.dirty = true;
       }
       cap.grown = 0;
-    }
-    if (cap.glint > 0) {
-      cap.glint -= dt;
-      cap.dirty = true;
     }
     if (cap.dirty) {
       cap.dirty = false;
@@ -1182,8 +1194,10 @@
     { passive: false },
   );
 
-  // where every edge is on the page, read once per frame and only while something is moving
+  // where every edge is on the page
+  let placed = 0;
   function placeCaps() {
+    placed = performance.now();
     live = caps.filter((cap) => cap.width);
     for (const cap of live) {
       if (cap.floor) continue;
@@ -1210,7 +1224,8 @@
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (!reducedMotion) drawSky(dt, now);
-    if (pointer.moved || ball || thrown.length || grains.length) placeCaps();
+    // reading positions makes the browser work out the page again, twice a second is plenty
+    if ((pointer.moved || ball || thrown.length || grains.length) && now - placed > 500) placeCaps();
     sweep(dt);
     moveBalls(dt);
     dressStacks(dt);
@@ -1242,7 +1257,7 @@
       ball = null;
       thrown = [];
       grains = [];
-      hearts = [];
+      yard.querySelectorAll(".snow-heart").forEach((el) => el.remove());
       floor.heights.fill(0);
       floor.dirty = true;
       root.classList.remove("snow-held");
