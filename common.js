@@ -107,15 +107,21 @@ function scrambleTarget(el) {
   return fx;
 }
 
+// effects leave selected text alone, so the highlight stays still
+function isSelected(el) {
+  const selection = getSelection();
+  return !selection.isCollapsed && selection.containsNode(el, true);
+}
+
 function scrambleText(el, duration) {
-  if (!el || reducedMotion || el.classList.contains("is-scrambling")) return;
+  if (!el || reducedMotion || el.classList.contains("is-scrambling") || isSelected(el)) return;
   const fx = scrambleTarget(el);
   el.classList.add("is-scrambling");
   const final = Array.from(el.querySelector(".scramble-real").textContent);
   const start = performance.now();
   const run = (now) => {
     const t = (now - start) / duration;
-    if (t >= 1) {
+    if (t >= 1 || isSelected(el)) {
       fx.textContent = "";
       el.classList.remove("is-scrambling");
       return;
@@ -139,10 +145,17 @@ document.querySelectorAll(".glitch-title").forEach((el) => {
 });
 
 function burstTitle(el) {
-  if (!el) return;
+  if (!el || isSelected(el)) return;
   el.classList.add("burst");
   setTimeout(() => el.classList.remove("burst"), 560);
 }
+
+// selecting the title in the middle of a glitch ends it
+document.addEventListener("selectionchange", () => {
+  document.querySelectorAll(".glitch-title.burst").forEach((el) => {
+    if (isSelected(el)) el.classList.remove("burst");
+  });
+});
 
 function scheduleGlitch(fire) {
   if (reducedMotion) return;
@@ -156,22 +169,7 @@ function scheduleGlitch(fire) {
 
 // grain
 
-function buildGrainTile() {
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 128;
-  const ctx = tile.getContext("2d");
-  const data = ctx.createImageData(128, 128);
-  const px = data.data;
-  for (let i = 0; i < px.length; i += 4) {
-    px[i] = px[i + 1] = px[i + 2] = 255;
-    px[i + 3] = Math.random() < 0.85 ? 0 : 14 + Math.random() * 40;
-  }
-  ctx.putImageData(data, 0, 0);
-  return tile.toDataURL();
-}
-
 const grain = document.createElement("div");
 grain.className = "grain";
 grain.setAttribute("aria-hidden", "true");
-grain.style.backgroundImage = `url(${buildGrainTile()})`;
 document.body.appendChild(grain);

@@ -27,16 +27,21 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-V22NYBDCRH');
-      // load the tag script only after the page has rendered, so it never competes with the page itself
+      // the tag script is bigger than the whole page, so it waits for the first scroll, tap or key,
+      // or 3 seconds after the page has loaded
       window.addEventListener('load', function () {
+        var events = ['scroll', 'pointerdown', 'pointermove', 'keydown'];
+        var timer;
         var load = function () {
+          clearTimeout(timer);
+          events.forEach(function (name) { removeEventListener(name, load); });
           var s = document.createElement('script');
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-V22NYBDCRH';
           document.head.appendChild(s);
         };
-        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
-        else setTimeout(load, 1500);
+        timer = setTimeout(load, 3000);
+        events.forEach(function (name) { addEventListener(name, load, { passive: true }); });
       });
     </script>
   </head>

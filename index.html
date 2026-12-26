@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>xhvsh</title>
-    <meta name="description" content="xhvsh. I build Discord bots, web apps, game mods and plugins. Projects, links and everything else in one place." />
+    <meta name="description" content="xhvsh builds Discord bots, web apps, game mods and plugins. See Intercept, Valorant Shop, Miaucraft and xhClicker, plus every place to find me." />
     <meta name="robots" content="max-image-preview:none" />
     <link rel="canonical" href="https://xhv.sh/" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
@@ -49,6 +49,149 @@
         }
       }
     </script>
+    <!-- who and what this page is about, for search engines and AI assistants -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://xhv.sh/#website",
+            "url": "https://xhv.sh/",
+            "name": "xhv.sh",
+            "alternateName": "xhvsh",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://xhv.sh/#me"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://xhv.sh/#page",
+            "url": "https://xhv.sh/",
+            "name": "xhvsh",
+            "isPartOf": {
+              "@id": "https://xhv.sh/#website"
+            },
+            "mainEntity": {
+              "@id": "https://xhv.sh/#me"
+            },
+            "hasPart": {
+              "@id": "https://xhv.sh/#projects"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://xhv.sh/#me",
+            "name": "xhvsh",
+            "url": "https://xhv.sh/",
+            "image": "https://xhv.sh/img/embed.png",
+            "description": "Developer who builds Discord bots, web and desktop apps, game mods and plugins.",
+            "knowsAbout": [
+              "Discord bots",
+              "Web development",
+              "Desktop apps",
+              "Game mods",
+              "Minecraft plugins"
+            ],
+            "sameAs": [
+              "https://discord.com/users/1301345826143997954",
+              "https://instagram.com/xxhvsh",
+              "https://medal.tv/u/xhvsh",
+              "https://youtube.com/@xhvsh",
+              "https://twitch.tv/xhvsh_",
+              "https://github.com/xhvsh",
+              "https://t.me/xxhvsh",
+              "https://steamcommunity.com/id/xhvsh",
+              "https://open.spotify.com/user/31eexkmyghhfiomdqy7ejvuchkqa",
+              "https://tiktok.com/@xhvsh_",
+              "https://namemc.com/xhvsh",
+              "https://modrinth.com/user/xhvsh"
+            ]
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://xhv.sh/#projects",
+            "name": "Projects by xhvsh",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Intercept",
+                  "applicationCategory": "GameApplication",
+                  "operatingSystem": "Windows",
+                  "url": "https://intercept.id",
+                  "description": "VALORANT companion that shows who is in your lobby before round one: ranks, skins, streamers and name history, with instalock and profile spoofing.",
+                  "author": {
+                    "@id": "https://xhv.sh/#me"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Valorant Shop",
+                  "applicationCategory": "GameApplication",
+                  "operatingSystem": "Web, Discord",
+                  "url": "https://xhv.sh/valorant-shop/",
+                  "description": "Check your daily VALORANT shop, Night Market and bundles without opening the game, on the web or in Discord, with alerts for skins you want.",
+                  "author": {
+                    "@id": "https://xhv.sh/#me"
+                  },
+                  "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                  },
+                  "sameAs": "https://github.com/xhvsh/valorant-shop"
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Miaucraft",
+                  "applicationCategory": "GameApplication",
+                  "operatingSystem": "Web",
+                  "url": "https://miaucraft.vercel.app",
+                  "description": "Live map and hangout spot for a private Minecraft server, with waypoints, chat and leaderboards.",
+                  "author": {
+                    "@id": "https://xhv.sh/#me"
+                  },
+                  "sameAs": "https://github.com/xhvsh/miaucraft"
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "xhClicker",
+                  "applicationCategory": "GameApplication",
+                  "operatingSystem": "Windows",
+                  "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3738413378",
+                  "description": "Autoclicker mod for Cookie Clicker that clicks the cookie, grabs golden cookies and reindeer and buys buildings.",
+                  "author": {
+                    "@id": "https://xhv.sh/#me"
+                  },
+                  "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                  },
+                  "sameAs": "https://github.com/xhvsh/xhclicker"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#000000" />
 
     <link rel="preload" href="/fonts/geist-latin-v5.woff2" as="font" type="font/woff2" crossorigin />
@@ -67,16 +210,21 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-V22NYBDCRH');
-      // load the tag script only after the page has rendered, so it never competes with the page itself
+      // the tag script is bigger than the whole page, so it waits for the first scroll, tap or key,
+      // or 3 seconds after the page has loaded
       window.addEventListener('load', function () {
+        var events = ['scroll', 'pointerdown', 'pointermove', 'keydown'];
+        var timer;
         var load = function () {
+          clearTimeout(timer);
+          events.forEach(function (name) { removeEventListener(name, load); });
           var s = document.createElement('script');
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-V22NYBDCRH';
           document.head.appendChild(s);
         };
-        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
-        else setTimeout(load, 1500);
+        timer = setTimeout(load, 3000);
+        events.forEach(function (name) { addEventListener(name, load, { passive: true }); });
       });
     </script>
   </head>
@@ -113,13 +261,13 @@
         </div>
         <div class="hero-title reveal" style="--d: 80ms"><h1 class="glitch-title">xhvsh</h1></div>
         <p class="hero-lede reveal" style="--d: 160ms">
-          I build Discord bots, web apps, game mods and plugins. Here's what's live and where to find me.
+          I build Discord bots, web apps, game mods and plugins. My projects and socials are all here.
         </p>
         <div class="hero-actions reveal" style="--d: 240ms">
-          <a class="btn btn-primary" href="#projects">
+          <button class="btn btn-primary js-only" type="button" id="see-projects">
             <span>Projects &amp; socials</span>
             <span class="btn-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-down" /></svg></span>
-          </a>
+          </button>
           <a class="btn btn-ghost" href="https://discord.com/users/1301345826143997954" target="_blank" rel="noopener noreferrer" aria-label="Message me on Discord, opens in new tab">
             <img class="icon" src="./img/discord.webp" alt="" aria-hidden="true" width="16" height="16" />
             <span>Message me</span>
@@ -133,22 +281,45 @@
           <p class="section-note">Things I build and keep online.</p>
         </div>
         <div class="project-grid">
+          <article class="project project-big reveal">
+            <div class="project-head">
+              <span class="project-icon project-icon-soft">
+                <img src="./img/intercept.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
+              </span>
+              <h3 class="project-title">Intercept</h3>
+              <div class="tags"><span class="tag">Desktop app</span><span class="tag">Website</span><span class="tag">Discord bot</span><span class="tag">Valorant</span></div>
+            </div>
+            <p class="project-desc">
+              Know everything about everyone in your VALORANT lobby before round one: who's smurfing, who's live on stream, every skin, spray and flex they have on, even the real name behind a hidden one. It digs up old usernames too, so you can read someone their whole name history in chat and watch them lose it. It also instalocks for you with human timing and spoofs your rank, level and status to whatever you want.
+            </p>
+            <div class="project-actions">
+              <a class="project-link" href="https://intercept.id" target="_blank" rel="noopener noreferrer" aria-label="Intercept website, opens in new tab">
+                <svg class="icon" aria-hidden="true"><use href="#i-external" /></svg><span>Website</span>
+                <svg class="icon project-link-end" aria-hidden="true"><use href="#i-chevron" /></svg>
+              </a>
+              <span class="project-link project-link-soon" role="link" aria-disabled="true">
+                <img class="icon" src="./img/discord.webp" alt="" aria-hidden="true" width="16" height="16" loading="lazy" /><span>Coming soon</span>
+              </span>
+            </div>
+            <img class="project-shot" src="./img/intercept-app.webp" srcset="./img/intercept-app-936.webp 936w, ./img/intercept-app.webp 1240w" sizes="(max-width: 699px) 470px, 590px" alt="The Intercept app open during a match on Ascent" width="1240" height="715" loading="lazy" />
+          </article>
+
           <article class="project reveal">
             <div class="project-head">
               <span class="project-icon project-icon-round">
                 <img src="./img/valorant-shop.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
               </span>
               <h3 class="project-title">Valorant Shop</h3>
-              <div class="tags"><span class="tag">Discord app</span><span class="tag">Valorant</span></div>
+              <div class="tags"><span class="tag">Website</span><span class="tag">Discord bot</span><span class="tag">Valorant</span></div>
             </div>
             <p class="project-desc">
-              Check your daily VALORANT shop, Night Market and bundles without opening the game. Use it on the web or in Discord, and get a ping when a skin you want shows up.
+              Shows your daily VALORANT shop, Night Market and bundles without opening the game. Works on the web and in Discord, and pings you about skins you want.
             </p>
             <p class="workshop-count js-only" id="vs-stats" aria-busy="true">
               <strong class="stat-num" id="vs-accounts"><span class="stat-spinner" aria-hidden="true"></span></strong> Riot accounts linked
             </p>
             <div class="project-actions">
-              <a class="project-link" href="https://xhv.sh/valorant-shop" target="_blank" rel="noopener noreferrer" aria-label="Valorant Shop website, opens in new tab">
+              <a class="project-link" href="https://xhv.sh/valorant-shop/" target="_blank" rel="noopener noreferrer" aria-label="Valorant Shop website, opens in new tab">
                 <svg class="icon" aria-hidden="true"><use href="#i-external" /></svg><span>Website</span>
                 <svg class="icon project-link-end" aria-hidden="true"><use href="#i-chevron" /></svg>
               </a>
@@ -165,10 +336,10 @@
                 <img src="./img/miaucraft.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
               </span>
               <h3 class="project-title">Miaucraft</h3>
-              <div class="tags"><span class="tag">Minecraft</span><span class="tag">Live map</span></div>
+              <div class="tags"><span class="tag">Website</span><span class="tag">Minecraft</span></div>
             </div>
             <p class="project-desc">
-              A live map and hangout spot for our private Minecraft server. See who's online and where they are, share waypoints, chat and climb the leaderboards.
+              The live map for our private Minecraft server. You can see who's online and where they are, share waypoints, chat and check the leaderboards.
             </p>
             <p class="workshop-count js-only" id="mc-stats" aria-busy="true">
               <strong class="stat-num" id="mc-players"><span class="stat-spinner" aria-hidden="true"></span></strong> total players on the server
@@ -191,10 +362,10 @@
                 <img src="./img/xhclicker.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
               </span>
               <h3 class="project-title">xhClicker</h3>
-              <div class="tags"><span class="tag">Cookie Clicker</span><span class="tag">Mod</span></div>
+              <div class="tags"><span class="tag">Mod</span><span class="tag">Cookie Clicker</span></div>
             </div>
             <p class="project-desc">
-              An autoclicker mod for Cookie Clicker. It clicks the cookie, grabs golden cookies and reindeer and buys buildings for you, all from a small panel you can toggle.
+              An autoclicker mod for Cookie Clicker. It clicks the cookie, grabs golden cookies and reindeer, and buys buildings for you from a small panel you can toggle.
             </p>
             <p class="workshop-count js-only" id="workshop-tag" aria-busy="true">
               <strong class="stat-num" id="workshop-count" style="--stat-width: 4.45ch"><span class="stat-spinner" aria-hidden="true"></span></strong> Steam subscribers
@@ -219,52 +390,52 @@
           <p class="section-note">Everywhere else to find me.</p>
         </div>
         <div class="links">
-          <a class="media reveal" href="https://discord.com/users/1301345826143997954" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--discord-light) 0%, var(--discord-dark) 100%);">
-            <img src="./img/discord.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://discord.com/users/1301345826143997954" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--discord-light) 0%, var(--discord-dark) 100%);">
+            <img src="./img/discord.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Discord</span>
           </a>
-          <a class="media reveal" href="https://instagram.com/xxhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--instagram-light) 0%, var(--instagram-extra) 50%, var(--instagram-dark) 100%);">
-            <img src="./img/instagram.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://instagram.com/xxhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--instagram-light) 0%, var(--instagram-extra) 50%, var(--instagram-dark) 100%);">
+            <img src="./img/instagram.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Instagram</span>
           </a>
-          <a class="media reveal" href="https://medal.tv/u/xhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--medal-light) 0%, var(--medal-dark) 100%);">
-            <img src="./img/medal.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://medal.tv/u/xhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--medal-light) 0%, var(--medal-dark) 100%);">
+            <img src="./img/medal.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Medal</span>
           </a>
-          <a class="media reveal" href="https://youtube.com/@xhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--youtube-light) 0%, var(--youtube-dark) 100%);">
-            <img src="./img/youtube.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://youtube.com/@xhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--youtube-light) 0%, var(--youtube-dark) 100%);">
+            <img src="./img/youtube.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">YouTube</span>
           </a>
-          <a class="media reveal" href="https://twitch.tv/xhvsh_" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--twitch-light) 0%, var(--twitch-dark) 100%);">
-            <img src="./img/twitch.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://twitch.tv/xhvsh_" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--twitch-light) 0%, var(--twitch-dark) 100%);">
+            <img src="./img/twitch.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Twitch</span>
           </a>
-          <a class="media reveal" href="https://github.com/xhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--github-light) 0%, var(--github-dark) 100%);">
-            <img src="./img/github.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://github.com/xhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--github-light) 0%, var(--github-dark) 100%);">
+            <img src="./img/github.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">GitHub</span>
           </a>
-          <a class="media reveal" href="https://t.me/xxhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--telegram-light) 0%, var(--telegram-dark) 100%);">
-            <img src="./img/telegram.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://t.me/xxhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--telegram-light) 0%, var(--telegram-dark) 100%);">
+            <img src="./img/telegram.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Telegram</span>
           </a>
-          <a class="media reveal" href="https://steamcommunity.com/id/xhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--steam-light) 0%, var(--steam-dark) 100%);">
-            <img src="./img/steam.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://steamcommunity.com/id/xhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--steam-light) 0%, var(--steam-dark) 100%);">
+            <img src="./img/steam.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Steam</span>
           </a>
-          <a class="media reveal" href="https://open.spotify.com/user/31eexkmyghhfiomdqy7ejvuchkqa" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--spotify-light) 0%, var(--spotify-dark) 100%);">
-            <img src="./img/spotify.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://open.spotify.com/user/31eexkmyghhfiomdqy7ejvuchkqa" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--spotify-light) 0%, var(--spotify-dark) 100%);">
+            <img src="./img/spotify.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Spotify</span>
           </a>
-          <a class="media reveal" href="https://tiktok.com/@xhvsh_" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(120deg, rgba(0, 242, 234, 0.95) 0%, rgba(0, 242, 234, 0.3) 30%, rgba(0, 0, 0, 0) 55%, rgba(254, 44, 85, 0.3) 72%, rgba(254, 44, 85, 0.95) 100%), linear-gradient(#0d0d11, #0d0d11);">
-            <img src="./img/tiktok.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://tiktok.com/@xhvsh_" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(120deg, rgba(0, 242, 234, 0.95) 0%, rgba(0, 242, 234, 0.3) 30%, rgba(0, 0, 0, 0) 55%, rgba(254, 44, 85, 0.3) 72%, rgba(254, 44, 85, 0.95) 100%), linear-gradient(#0d0d11, #0d0d11);">
+            <img src="./img/tiktok.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">TikTok</span>
           </a>
-          <a class="media reveal" href="https://namemc.com/xhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--namemc-light) 0%, var(--namemc-dark) 100%);">
-            <img class="media-icon-sm" src="./img/namemc.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://namemc.com/xhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--namemc-light) 0%, var(--namemc-dark) 100%);">
+            <img class="media-icon-sm" src="./img/namemc.webp" alt="" aria-hidden="true" width="30" height="30" loading="lazy" />
             <span class="media-name">NameMC</span>
           </a>
-          <a class="media reveal" href="https://modrinth.com/user/xhvsh" target="_blank" rel="noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--modrinth-light) 0%, var(--modrinth-dark) 100%);">
-            <img src="./img/modrinth.webp" alt="" aria-hidden="true" loading="lazy" />
+          <a class="media reveal" href="https://modrinth.com/user/xhvsh" target="_blank" rel="me noopener noreferrer" style="--media-bg: linear-gradient(135deg, var(--modrinth-light) 0%, var(--modrinth-dark) 100%);">
+            <img src="./img/modrinth.webp" alt="" aria-hidden="true" width="36" height="36" loading="lazy" />
             <span class="media-name">Modrinth</span>
           </a>
         </div>
