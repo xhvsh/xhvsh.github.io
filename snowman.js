@@ -97,8 +97,14 @@ const Snowman = (() => {
     return out;
   }
 
+  // which way a snowman looks when nobody is next to it: below 0 is left, above is right
+  function turnOf(look) {
+    const rand = random(look * 0.613 + 0.07);
+    return (rand() < 0.5 ? -1 : 1) * (0.12 + rand() * 0.24);
+  }
+
   // stands on 0,0. "dressed" goes from 0 to 1 while a new snowman gets its face, arms and clothes
-  function draw(ctx, parts, look, dressed = 1) {
+  function draw(ctx, parts, look, dressed = 1, turn = turnOf(look)) {
     const at = levels(parts);
     const rand = random(look === null ? 0.5 : look * 0.977 + 0.011);
     const man = look !== null;
@@ -116,7 +122,7 @@ const Snowman = (() => {
     const top = rand();
     const cover = top < 0.3 ? "none" : top < 0.55 ? "ears" : top < 0.8 ? "beanie" : "sprout";
     const scarf = rand() < 0.45;
-    const turn = (rand() < 0.5 ? -1 : 1) * (0.12 + rand() * 0.24);
+    const body = turnOf(look); // only the head turns
     const arms = [-0.95 + rand() * 1.25, -0.95 + rand() * 1.25];
     const tilt = (rand() - 0.5) * 0.3;
 
@@ -201,13 +207,13 @@ const Snowman = (() => {
     const buttons = (rand() * 4) | 0;
     ctx.fillStyle = COAL;
     for (let k = 0; k < buttons; k++) {
-      pebble(ctx, m.dx + turn * m.r * 0.7 + (rand() - 0.5) * m.r * 0.08, -at[1] - m.r * 0.2 + k * m.r * 0.36, m.r * 0.075 * grow(0.45), rand);
+      pebble(ctx, m.dx + body * m.r * 0.7 + (rand() - 0.5) * m.r * 0.08, -at[1] - m.r * 0.2 + k * m.r * 0.36, m.r * 0.075 * grow(0.45), rand);
     }
 
     if (scarf) {
       const w = h * 0.93 * grow(0.15);
       const y = headY + h * 0.74;
-      const side = turn < 0 ? 1 : -1;
+      const side = body < 0 ? 1 : -1;
       ctx.fillStyle = wool;
       // the loose end hangs down and swings out a little
       ctx.beginPath();
@@ -246,7 +252,8 @@ const Snowman = (() => {
       }
     }
     const way = turn < 0 ? -1 : 1;
-    const long = h * (0.6 + rand() * 0.55) * grow(0.4);
+    // it points at you while the head turns past the middle
+    const long = h * (0.6 + rand() * 0.55) * grow(0.4) * Math.min(1, 0.25 + Math.abs(turn) * 7);
     const droop = h * (rand() * 0.22 - 0.04);
     const noseX = faceX + way * h * 0.04;
     const noseY = headY + h * 0.12;
@@ -285,5 +292,5 @@ const Snowman = (() => {
     }
   }
 
-  return { ball, outline, build, levels, draw };
+  return { ball, outline, build, levels, turnOf, draw };
 })();

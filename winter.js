@@ -1,6 +1,6 @@
 // winter: falling snow, and snow lying on buttons, cards and tiles that can be played with:
 // brush it, flick it up, press to scoop a snowball, let go fast to throw it or slowly to put it down.
-// three balls on top of each other become a snowman.
+// three balls on top of each other become a snowman, and two snowmen side by side fall in love.
 // the toggle in the header turns all of it off and the choice is remembered
 
 (() => {
@@ -494,7 +494,7 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, half * 2, up + 6);
     ctx.translate(half, up);
-    Snowman.draw(ctx, parts, s.look, s.dressed);
+    Snowman.draw(ctx, parts, s.look, s.dressed, s.turn);
   }
 
   function placeStacks() {
@@ -504,11 +504,13 @@
       s.y = s.cap.top;
       drawStack(s);
     }
+    pairsDue = true;
   }
 
   function removeStack(s) {
     s.canvas.remove();
     stacks = stacks.filter((other) => other !== s);
+    pairsDue = true;
   }
 
   function squash(s) {
@@ -526,6 +528,7 @@
         // three balls: they are pressed into shape, and it gets its face, arms and clothes
         s.look = Math.random();
         s.dressed = 0;
+        s.turn = Snowman.turnOf(s.look);
         s.rough = s.parts;
         const snow = s.parts.reduce((sum, p) => sum + p.r * p.r, 0);
         s.shape = Snowman.build(s.look, clamp(Math.sqrt(snow / 1.88), 14, 32));
@@ -537,9 +540,10 @@
         canvas, ctx: canvas.getContext("2d"), cap: goal.cap, x: goal.x, y: goal.cap.top,
         share: (goal.x - goal.cap.left) / goal.cap.width,
         parts: b.man ? b.man.parts : [partOf(b, 0)],
-        look: b.man ? b.man.look : null, dressed: 1,
+        look: b.man ? b.man.look : null, turn: b.man?.turn, dressed: 1,
       };
       stacks.push(s);
+      pairsDue = true;
       if (stacks.length > 60) breakStack(stacks[0], 0, 0);
     }
     drawStack(s);
@@ -637,7 +641,7 @@
       b = newBall(s.x, 0, 0);
       b.tall = at[2] + head.r;
       b.y = s.y - b.tall / 2;
-      b.man = { parts: s.parts, look: s.look };
+      b.man = { parts: s.parts, look: s.look, turn: s.turn };
       b.r = s.parts[0].r;
       b.amount = s.parts.reduce((sum, p) => sum + (p.r * p.r * Math.PI) / STEP, 0);
       b.gripX = x - b.x;
@@ -664,8 +668,106 @@
         seed: p.seed, spin: p.spin,
       }));
       drawStack(s);
-      if (s.dressed === 1) squash(s);
+      if (s.dressed === 1) {
+        squash(s);
+        pairsDue = true;
+      }
     }
+  }
+
+  // love: two snowmen side by side look at each other and hearts rise around them. everyone has one partner at
+  // most, a couple stays together when a third one comes along, and that one waits for a fourth
+
+  let pairs = [];
+  let pairsDue = false;
+  let hearts = [];
+
+  // a small heart in big pixels: r is red, w the shine, d the shade
+  const heart = document.createElement("canvas");
+  heart.width = 7;
+  heart.height = 6;
+  [".rr.rr.", "rwrrrrr", "rwrrrrd", ".rrrrd.", "..rrd..", "...d..."].forEach((row, y) => {
+    [...row].forEach((dot, x) => {
+      if (dot === ".") return;
+      const ctx = heart.getContext("2d");
+      ctx.fillStyle = { r: "#ff2f45", w: "#ffc2c8", d: "#b5142d" }[dot];
+      ctx.fillRect(x, y, 1, 1);
+    });
+  });
+
+  function addHeart(pair) {
+    if (hearts.length > 80) return;
+    // they take turns, so both get the same number, and each one's hearts go left, right and middle
+    const n = pair.given++;
+    const man = pair.both[n % 2];
+    const wide = man.parts[0].r;
+    const spot = [-0.75, 0.75, 0][(n >> 1) % 3] * wide;
+    const top = Snowman.levels(man.parts)[2] + man.parts[2].r;
+    const span = 1.3 + Math.random() * 0.7;
+    hearts.push({
+      x: clamp(man.x + spot + (Math.random() - 0.5) * wide * 0.3, 10, root.clientWidth - 10),
+      y: man.y - top - Math.random() * 14, // above the face
+      size: Math.random() < 0.5 ? 2 : 2.5,
+      phase: Math.random() * 6, life: span, span,
+    });
+  }
+
+  function findPairs() {
+    pairsDue = false;
+    const men = stacks.filter((s) => s.look !== null && s.dressed >= 1 && s.cap.width);
+    const close = [];
+    men.forEach((a, k) => {
+      for (const b of men.slice(k + 1)) {
+        const far = Math.abs(a.x - b.x);
+        if (Math.abs(a.y - b.y) > 12 || far > (a.parts[0].r + b.parts[0].r) * 1.5) continue;
+        close.push({ both: [a, b], far: a.mate === b ? -1 : far });
+      }
+    });
+    close.sort((p, q) => p.far - q.far);
+    const before = pairs;
+    const taken = new Set();
+    pairs = [];
+    for (const { both } of close) {
+      if (both.some((s) => taken.has(s))) continue;
+      both.forEach((s) => taken.add(s));
+      const old = before.find((p) => p.both.includes(both[0]) && p.both.includes(both[1]));
+      const pair = old || { both, due: 0.5, given: 0 };
+      pairs.push(pair);
+      if (!old) pair.fresh = 5; // six in a row right after they met, three each
+    }
+    for (const s of stacks) s.mate = null;
+    for (const { both: [a, b] } of pairs) {
+      a.mate = b;
+      b.mate = a;
+    }
+  }
+
+  function love(dt) {
+    if (pairsDue) findPairs();
+    for (const s of stacks) {
+      if (s.look === null || s.dressed < 1) continue;
+      const to = s.mate ? (s.mate.x < s.x ? -0.34 : 0.34) : Snowman.turnOf(s.look);
+      if (s.turn === to) continue;
+      s.turn += (to - s.turn) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(to - s.turn) < 0.004) s.turn = to;
+      drawStack(s);
+    }
+    for (const pair of pairs) {
+      const y = pair.both[0].y - window.scrollY;
+      if (y < 0 || y > window.innerHeight + 200) continue;
+      pair.due -= dt;
+      if (pair.due > 0) continue;
+      addHeart(pair);
+      pair.due = pair.fresh > 0 ? 0.16 : 2 + Math.random() * 1.5;
+      pair.fresh--;
+    }
+    for (const p of hearts) {
+      p.life -= dt;
+      p.phase += dt * 3;
+      p.y -= 34 * dt;
+      p.x += Math.sin(p.phase) * 7 * dt;
+    }
+    hearts = hearts.filter((p) => p.life > 0);
   }
 
   function land(b, cap, speed) {
@@ -769,7 +871,7 @@
       airCtx.translate(b.gripX, b.gripY);
       airCtx.rotate(clamp(b.vx / 2600, -0.4, 0.4));
       airCtx.translate(-b.gripX, b.tall / 2 - b.gripY);
-      Snowman.draw(airCtx, b.man.parts, b.man.look);
+      Snowman.draw(airCtx, b.man.parts, b.man.look, 1, b.man.turn);
       airCtx.restore();
       return;
     }
@@ -793,7 +895,7 @@
   }
 
   function drawAir(dt) {
-    const busy = grains.length || ball || thrown.length;
+    const busy = grains.length || ball || thrown.length || hearts.length;
     if (!busy && !airUsed) return;
     if (airUsed !== Boolean(busy)) air.style.display = busy ? "block" : "none";
     airUsed = Boolean(busy);
@@ -812,6 +914,13 @@
     airCtx.fill();
     for (const b of thrown) drawBall(b, dt);
     if (ball) drawBall(ball, dt);
+    airCtx.imageSmoothingEnabled = false;
+    for (const p of hearts) {
+      const grow = Math.min(1, (p.span - p.life) * 7) * p.size;
+      airCtx.globalAlpha = Math.min(1, p.life * 3);
+      airCtx.drawImage(heart, Math.round(p.x - grow * 3.5), Math.round(p.y - scroll - grow * 3), grow * 7, grow * 6);
+    }
+    airCtx.globalAlpha = 1;
   }
 
   // touched snow: it may slide, it has to be drawn again, and new snow waits a moment
@@ -1105,6 +1214,7 @@
     sweep(dt);
     moveBalls(dt);
     dressStacks(dt);
+    love(dt);
     moveGrains(dt);
     for (const cap of caps) if (cap.visible && cap.width) tickCap(cap, dt, now);
     drawAir(dt);
@@ -1132,6 +1242,7 @@
       ball = null;
       thrown = [];
       grains = [];
+      hearts = [];
       floor.heights.fill(0);
       floor.dirty = true;
       root.classList.remove("snow-held");
