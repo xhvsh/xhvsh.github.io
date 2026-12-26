@@ -476,7 +476,7 @@
 
   function nudge(cap, distance) {
     if (reducedMotion) return;
-    const parts = stacks.filter((s) => s.cap === cap).map((s) => s.canvas);
+    const parts = stacks.filter((s) => s.cap === cap).flatMap((s) => (s.arms ? [s.canvas, s.arms.canvas] : [s.canvas]));
     // moving a whole project card would mean painting it again, so there only the snow jumps
     if (!cap.floor && cap.depth < 9) parts.push(cap.el);
     if (cap.host !== cap.el && !cap.floor) parts.push(cap.canvas);
@@ -517,23 +517,35 @@
     const head = parts[parts.length - 1].r;
     const half = Math.ceil(man ? base * 3.3 : base * 1.5 + 4);
     const up = Math.ceil(Snowman.levels(parts)[parts.length - 1] + head * (man ? 2.2 : 1.1) + 4);
-    const scale = dpr();
-    const w = Math.round(half * 2 * scale);
-    const h = Math.round((up + 6) * scale);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      canvas.style.width = `${half * 2}px`;
-      canvas.style.height = `${up + 6}px`;
-    }
-    canvas.style.left = `${s.x - half}px`;
-    canvas.style.top = `${s.y - up}px`;
     s.half = half;
     s.up = up;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, half * 2, up + 6);
-    ctx.translate(half, up);
-    Snowman.draw(ctx, parts, s.look, s.dressed, s.turn);
+    const paint = (canvas, ctx, draw) => {
+      const scale = dpr();
+      const w = Math.round(half * 2 * scale);
+      const h = Math.round((up + 6) * scale);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        canvas.style.width = `${half * 2}px`;
+        canvas.style.height = `${up + 6}px`;
+      }
+      canvas.style.left = `${s.x - half}px`;
+      canvas.style.top = `${s.y - up}px`;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, half * 2, up + 6);
+      ctx.translate(half, up);
+      draw();
+    };
+    paint(canvas, ctx, () => Snowman.draw(ctx, parts, s.look, s.dressed, s.turn));
+    if (!man) return;
+    if (!s.arms) {
+      // behind every snowman, so an arm never covers the one next to it
+      const back = document.createElement("canvas");
+      back.className = "snow-arms";
+      yard.append(back);
+      s.arms = { canvas: back, ctx: back.getContext("2d", small) };
+    }
+    paint(s.arms.canvas, s.arms.ctx, () => Snowman.arms(s.arms.ctx, parts, s.look, s.dressed, s.hug));
   }
 
   function placeStacks() {
@@ -548,12 +560,15 @@
 
   function removeStack(s) {
     s.canvas.remove();
+    s.arms?.canvas.remove();
     stacks = stacks.filter((other) => other !== s);
     pairsDue = true;
   }
 
   function squash(s) {
-    s.canvas.animate([{ scale: "1.07 0.92" }, { scale: "0.97 1.04", offset: 0.45 }, { scale: "1 1" }], { duration: 320, easing: "ease-out" });
+    for (const canvas of [s.canvas, s.arms?.canvas]) {
+      canvas?.animate([{ scale: "1.07 0.92" }, { scale: "0.97 1.04", offset: 0.45 }, { scale: "1 1" }], { duration: 320, easing: "ease-out" });
+    }
   }
 
   const partOf = (b, dx) => ({ r: b.r, dx, seed: b.seed });
@@ -676,6 +691,8 @@
     let b;
     if (s.look !== null) {
       removeStack(s);
+      s.hug = []; // it lets go of the others
+      drawStack(s);
       const head = s.parts[2];
       b = newBall(s.x, 0, 0);
       b.tall = at[2] + head.r;
@@ -735,31 +752,39 @@
   const heartPicture = heart.toDataURL();
 
   function addHeart(pair) {
-    // they take turns, so both get the same number, and each one's hearts go left, right and middle
-    const n = pair.given++;
-    const man = pair.both[n % 2];
+    // who goes first is random every time, but after every second heart both had the same number
+    if (pair.given++ % 2 === 0) pair.next = Math.random() < 0.5 ? 0 : 1;
+    else pair.next = 1 - pair.next;
+    const man = pair.both[pair.next];
     const wide = man.parts[0].r;
-    const spot = [-0.75, 0.75, 0][(n >> 1) % 3] * wide;
+    // anywhere above the head, only not where this one's last heart came from
+    let spot;
+    do spot = (Math.random() * 2 - 1) * 0.95;
+    while (Math.abs(spot - man.heartAt) < 0.45);
+    man.heartAt = spot;
     const top = Snowman.levels(man.parts)[2] + man.parts[2].r;
-    const size = Math.random() < 0.5 ? 2 : 2.5;
+    const size = [1.5, 2, 2, 2.5, 3][(Math.random() * 5) | 0];
     const el = document.createElement("img");
     el.src = heartPicture;
     el.alt = "";
     el.className = "snow-heart";
     el.width = 7 * size;
     el.height = 6 * size;
-    el.style.left = `${clamp(man.x + spot + (Math.random() - 0.5) * wide * 0.3, 10, root.clientWidth - 10) - 3.5 * size}px`;
-    el.style.top = `${man.y - top - Math.random() * 14 - 3 * size}px`; // above the face
+    el.style.left = `${clamp(man.x + spot * wide, 10, root.clientWidth - 10) - 3.5 * size}px`;
+    el.style.top = `${man.y - top - Math.random() * 20 - 3 * size}px`; // above the face
     yard.append(el);
-    const sway = (Math.random() < 0.5 ? -1 : 1) * 4;
+    const sway = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 6);
+    const drift = (Math.random() - 0.5) * 22;
+    const rise = 36 + Math.random() * 38;
+    const turn = 0.4 + Math.random() * 0.3;
     el.animate(
       [
         { transform: "scale(0.2)", opacity: 1 },
-        { transform: `translate(${sway}px, -8px)`, opacity: 1, offset: 0.14 },
-        { transform: `translate(${-sway}px, -34px)`, opacity: 1, offset: 0.65 },
-        { transform: `translate(${sway / 2}px, -54px)`, opacity: 0 },
+        { transform: `translate(${sway}px, ${-rise * 0.15}px)`, opacity: 1, offset: 0.14 },
+        { transform: `translate(${drift * 0.5 - sway}px, ${-rise * turn}px)`, opacity: 1, offset: turn },
+        { transform: `translate(${drift}px, ${-rise}px)`, opacity: 0 },
       ],
-      { duration: 1300 + Math.random() * 700, fill: "forwards" },
+      { duration: 1100 + Math.random() * 1100, fill: "forwards" },
     ).onfinish = () => el.remove();
   }
 
@@ -786,10 +811,35 @@
       pairs.push(pair);
       if (!old) pair.fresh = 5; // six in a row right after they met, three each
     }
+    findHugs(men);
     for (const s of stacks) s.mate = null;
     for (const { both: [a, b] } of pairs) {
       a.mate = b;
       b.mate = a;
+    }
+  }
+
+  // everyone puts an arm around whoever stands next to them, also when they are not a couple
+  function findHugs(men) {
+    for (const s of men) {
+      const hug = [-1, 1].map((side, k) => {
+        const was = s.hug?.[k] || { t: 0, angle: 0, length: 0 };
+        let next = null;
+        for (const o of men) {
+          const far = (o.x - s.x) * side;
+          if (far <= 0 || Math.abs(o.y - s.y) > 12 || far > (o.parts[0].r + s.parts[0].r) * 1.5) continue;
+          if (!next || far < (next.x - s.x) * side) next = o;
+        }
+        if (!next) return { ...was, to: 0 };
+        // it reaches for the middle of their back
+        const from = Snowman.shoulder(s.parts, side);
+        const m = next.parts[1];
+        const dx = (next.x + m.dx - s.x - from.x) * side;
+        const dy = next.y - Snowman.levels(next.parts)[1] - s.y - from.y;
+        return { t: was.t, to: 1, angle: Math.atan2(dy, dx), length: Math.min(Math.hypot(dx, dy), s.parts[0].r * 2.2) };
+      });
+      s.hug = hug;
+      s.stale = true;
     }
   }
 
@@ -798,9 +848,16 @@
     for (const s of stacks) {
       if (s.look === null || s.dressed < 1) continue;
       const to = s.mate ? (s.mate.x < s.x ? -0.34 : 0.34) : Snowman.turnOf(s.look);
-      if (s.turn === to) continue;
-      s.turn += (to - s.turn) * (1 - Math.exp(-dt * 9));
+      const reaching = s.hug?.some((arm) => arm.t !== arm.to);
+      if (s.turn === to && !reaching && !s.stale) continue;
+      s.stale = false;
+      const ease = 1 - Math.exp(-dt * 9);
+      s.turn += (to - s.turn) * ease;
       if (Math.abs(to - s.turn) < 0.004) s.turn = to;
+      for (const arm of s.hug || []) {
+        arm.t += (arm.to - arm.t) * ease;
+        if (Math.abs(arm.to - arm.t) < 0.004) arm.t = arm.to;
+      }
       drawStack(s);
     }
     for (const pair of pairs) {
@@ -809,7 +866,7 @@
       pair.due -= dt;
       if (pair.due > 0) continue;
       addHeart(pair);
-      pair.due = pair.fresh > 0 ? 0.16 : 2 + Math.random() * 1.5;
+      pair.due = pair.fresh > 0 ? 0.05 + Math.random() * 0.3 : 1.2 + Math.random() * 3.2;
       pair.fresh--;
     }
   }
@@ -915,7 +972,8 @@
       airCtx.translate(b.gripX, b.gripY);
       airCtx.rotate(clamp(b.vx / 2600, -0.4, 0.4));
       airCtx.translate(-b.gripX, b.tall / 2 - b.gripY);
-      const { canvas, half, up } = b.man.shown;
+      const { canvas, arms, half, up } = b.man.shown;
+      airCtx.drawImage(arms.canvas, -half, -up, half * 2, up + 6);
       airCtx.drawImage(canvas, -half, -up, half * 2, up + 6);
       airCtx.restore();
       return;

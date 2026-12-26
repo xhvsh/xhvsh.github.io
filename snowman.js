@@ -41,8 +41,8 @@ const Snowman = (() => {
     ctx.fill();
   }
 
-  // a twig: bends as it grows, gets thinner, and forks
-  function twig(ctx, x, y, angle, length, width, rand, forks) {
+  // a twig: bends as it grows, gets thinner, and forks. "wild" is how far it strays from its direction
+  function twig(ctx, x, y, angle, length, width, rand, forks, wild = 1) {
     const parts = 4;
     let bend = (rand() - 0.5) * 0.5;
     ctx.lineCap = "round";
@@ -63,7 +63,7 @@ const Snowman = (() => {
         twig(ctx, x, y, angle + side * (0.5 + rand() * 0.45), length * (0.2 + rand() * 0.14), width * 0.55, rand, false);
       }
       bend = (rand() - 0.5) * 0.9;
-      angle += (rand() - 0.5) * 0.65;
+      angle += (rand() - 0.5) * 0.65 * wild;
     }
   }
 
@@ -103,15 +103,44 @@ const Snowman = (() => {
     return (rand() < 0.5 ? -1 : 1) * (0.12 + rand() * 0.24);
   }
 
-  // stands on 0,0. "dressed" goes from 0 to 1 while a new snowman gets its face, arms and clothes
+  // a little too far, then back
+  function growth(dressed, from) {
+    const t = Math.min(1, Math.max(0, (dressed - from) / (1 - from)));
+    return t <= 0 ? 0 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+  }
+
+  // where an arm starts, seen from the ground under the snowman. side is -1 for left, 1 for right
+  function shoulder(parts, side) {
+    const m = parts[1];
+    return { x: m.dx + side * m.r * 0.8, y: -levels(parts)[1] - m.r * 0.2 };
+  }
+
+  // the arms are a picture of their own, so they can go behind the snowmen next to this one.
+  // hug is for the left and the right arm: t goes from 0, held out, to 1, around the neighbour
+  function arms(ctx, parts, look, dressed = 1, hug = []) {
+    const rand = random(look * 1.373 + 0.029);
+    const m = parts[1];
+    ctx.strokeStyle = "#8d6b54";
+    [-1, 1].forEach((side, k) => {
+      const { t = 0, angle = 0, length = 0 } = hug[k] || {};
+      const out = -0.95 + rand() * 1.25;
+      const long = m.r * (1.25 + rand() * 0.45);
+      const from = shoulder(parts, side);
+      const size = growth(dressed, 0.35);
+      ctx.save();
+      ctx.translate(from.x, from.y);
+      ctx.scale(side * size, size);
+      twig(ctx, 0, 0, out + (angle - out) * t, long + (length - long) * t, Math.max(1.4, m.r * 0.11), rand, true, 1 - t * 0.75);
+      ctx.restore();
+    });
+  }
+
+  // everything but the arms. stands on 0,0. "dressed" goes from 0 to 1 while a new snowman gets its face and clothes
   function draw(ctx, parts, look, dressed = 1, turn = turnOf(look)) {
     const at = levels(parts);
     const rand = random(look === null ? 0.5 : look * 0.977 + 0.011);
     const man = look !== null;
-    const grow = (from) => {
-      const t = Math.min(1, Math.max(0, (dressed - from) / (1 - from)));
-      return t <= 0 ? 0 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // a little too far, then back
-    };
+    const grow = (from) => growth(dressed, from);
     const head = parts[parts.length - 1];
     const headX = head.dx;
     const headY = -at[at.length - 1];
@@ -122,8 +151,6 @@ const Snowman = (() => {
     const top = rand();
     const cover = top < 0.3 ? "none" : top < 0.55 ? "ears" : top < 0.8 ? "beanie" : "sprout";
     const scarf = rand() < 0.45;
-    const body = turnOf(look); // only the head turns
-    const arms = [-0.95 + rand() * 1.25, -0.95 + rand() * 1.25];
     const tilt = (rand() - 0.5) * 0.3;
 
     const ears = () => {
@@ -156,16 +183,7 @@ const Snowman = (() => {
         if (cover === "ears") ears();
         ctx.restore();
       }
-      const m = parts[1];
       ctx.strokeStyle = "#8d6b54";
-      for (const side of [-1, 1]) {
-        const angle = arms[side < 0 ? 0 : 1];
-        ctx.save();
-        ctx.translate(m.dx + side * m.r * 0.8, -at[1] - m.r * 0.2);
-        ctx.scale(side * grow(0.35), grow(0.35));
-        twig(ctx, 0, 0, angle, m.r * (1.25 + rand() * 0.45), Math.max(1.4, m.r * 0.11), rand, true);
-        ctx.restore();
-      }
       if (cover === "ears") {
         ctx.fillStyle = "#e9f0ff";
         ears();
@@ -202,25 +220,27 @@ const Snowman = (() => {
     });
     if (!man) return;
 
-    // buttons
+    // buttons, they go around with the body when it turns
     const m = parts[1];
-    const buttons = (rand() * 4) | 0;
+    const buttons = 1 + ((rand() * 3) | 0);
     ctx.fillStyle = COAL;
     for (let k = 0; k < buttons; k++) {
-      pebble(ctx, m.dx + body * m.r * 0.7 + (rand() - 0.5) * m.r * 0.08, -at[1] - m.r * 0.2 + k * m.r * 0.36, m.r * 0.075 * grow(0.45), rand);
+      pebble(ctx, m.dx + turn * m.r * 0.95 + (rand() - 0.5) * m.r * 0.08, -at[1] - m.r * 0.2 + k * m.r * 0.36, m.r * 0.075 * grow(0.45), rand);
     }
 
     if (scarf) {
       const w = h * 0.93 * grow(0.15);
       const y = headY + h * 0.74;
-      const side = body < 0 ? 1 : -1;
+      const swing = Math.min(1, Math.max(-1, -turn * 9)); // slides across the chest while it turns
+      const end = headX + swing * w * 0.53;
+      const flare = swing * w * 0.04;
       ctx.fillStyle = wool;
       // the loose end hangs down and swings out a little
       ctx.beginPath();
-      ctx.moveTo(headX + side * w * 0.3, y + h * 0.1);
-      ctx.quadraticCurveTo(headX + side * w * 0.42, y + h * 0.7, headX + side * w * 0.36, y + h * 1.12);
-      ctx.lineTo(headX + side * w * 0.76, y + h * 1.04);
-      ctx.quadraticCurveTo(headX + side * w * 0.8, y + h * 0.5, headX + side * w * 0.68, y);
+      ctx.moveTo(end - w * 0.2, y + h * 0.1);
+      ctx.quadraticCurveTo(end - w * 0.15 + flare, y + h * 0.7, end - w * 0.2 + flare, y + h * 1.1);
+      ctx.lineTo(end + w * 0.2 + flare, y + h * 1.06);
+      ctx.quadraticCurveTo(end + w * 0.24 + flare, y + h * 0.5, end + w * 0.17, y + h * 0.05);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = "rgba(10, 10, 40, 0.28)";
@@ -292,5 +312,5 @@ const Snowman = (() => {
     }
   }
 
-  return { ball, outline, build, levels, turnOf, draw };
+  return { ball, outline, build, levels, turnOf, shoulder, arms, draw };
 })();
