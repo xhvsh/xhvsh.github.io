@@ -10,6 +10,7 @@ Open to work. The best way to get in touch is Discord.
 - [Valorant Shop](https://xhv.sh/valorant-shop/): free, open source VALORANT shop checker for the web and Discord. Daily shop, Night Market, bundles and alerts for skins you want. [Source](https://github.com/xhvsh/valorant-shop)
 - [Miaucraft](https://miaucraft.vercel.app): live map and hangout spot for a private Minecraft server, with waypoints, chat and leaderboards. [Source](https://github.com/xhvsh/miaucraft)
 - [xhClicker](https://steamcommunity.com/sharedfiles/filedetails/?id=3738413378): autoclicker mod for Cookie Clicker. Clicks the cookie, grabs golden cookies and reindeer and buys buildings. [Source](https://github.com/xhvsh/xhclicker)
+- [Catfish Chess](https://github.com/xhvsh/catfish-chess): Stockfish bot and dashboard for the Android chess app Checkmate, running on your own Windows PC. Queues every time control on several accounts at once, lets you take over the board, and has chats, leaderboards, live games and replays.
 
 ## Links
 

@@ -134,6 +134,9 @@
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  /* the first row is Intercept, every row after it is as tall as the tallest one */
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
   gap: 1rem;
 }
 
@@ -209,6 +212,11 @@
   font-size: 0.93rem;
   line-height: 1.55;
   text-wrap: pretty;
+}
+
+/* short texts: even lines, so none ends in one or two words */
+.project:not(.project-big) .project-desc {
+  text-wrap: balance;
 }
 
 /* always one line: when they don't fit next to the icon, they get the full width of the card */
@@ -431,10 +439,10 @@ a.project-link:active,
   }
 }
 
-/* two columns: the last project fills its row instead of leaving a hole */
-@media (max-width: 934px) {
-  .project:last-child {
-    grid-column: 1 / -1;
+/* the four smaller projects sit two by two, never three and one */
+@media (min-width: 700px) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

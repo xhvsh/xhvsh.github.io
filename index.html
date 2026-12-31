@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>xhvsh</title>
-    <meta name="description" content="xhvsh builds Discord bots, web apps, game mods and plugins. See Intercept, Valorant Shop, Miaucraft and xhClicker, plus every place to find me." />
+    <meta name="description" content="xhvsh builds Discord bots, web apps, game mods and plugins. See Intercept, Valorant Shop, Miaucraft, xhClicker and Catfish Chess, plus every place to find me." />
     <meta name="robots" content="max-image-preview:none" />
     <link rel="canonical" href="https://xhv.sh/" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
@@ -186,6 +186,26 @@
                   },
                   "sameAs": "https://github.com/xhvsh/xhclicker"
                 }
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Catfish Chess",
+                  "applicationCategory": "GameApplication",
+                  "operatingSystem": "Windows",
+                  "url": "https://github.com/xhvsh/catfish-chess",
+                  "description": "Stockfish bot and dashboard for the Android chess app Checkmate, with several accounts at once, live games, chats, leaderboards and replays.",
+                  "author": {
+                    "@id": "https://xhv.sh/#me"
+                  },
+                  "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                  }
+                }
               }
             ]
           }
@@ -242,6 +262,9 @@
       <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 5.5v12.5" />
         <path d="M6.75 12.75 12 18l5.25-5.25" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5v11.5M7 10.25 12 15.25l5-5M4 15.5V18a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-2.5" />
       </symbol>
       <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
@@ -329,7 +352,7 @@
               <div class="tags"><span class="tag">Website</span><span class="tag">Discord bot</span><span class="tag">Valorant</span></div>
             </div>
             <p class="project-desc">
-              Shows your daily VALORANT shop, Night Market and bundles without opening the game. Works on the web and in Discord, and pings you about skins you want.
+              Your daily VALORANT shop, Night Market and bundles on the web and in Discord, with alerts for skins you want.
             </p>
             <p class="workshop-count js-only" id="vs-stats" aria-busy="true">
               <strong class="stat-num" id="vs-accounts"><span class="stat-spinner" aria-hidden="true"></span></strong> Riot accounts linked
@@ -352,10 +375,10 @@
                 <img src="./img/miaucraft.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
               </span>
               <h3 class="project-title">Miaucraft</h3>
-              <div class="tags"><span class="tag">Website</span><span class="tag">Minecraft</span></div>
+              <div class="tags"><span class="tag">Website</span><span class="tag">Minecraft</span><span class="tag">Community</span></div>
             </div>
             <p class="project-desc">
-              The live map for our private Minecraft server. You can see who's online and where they are, share waypoints, chat and check the leaderboards.
+              The live map for our private Minecraft server. See who's online, share waypoints, chat and check the leaderboards.
             </p>
             <p class="workshop-count js-only" id="mc-stats" aria-busy="true">
               <strong class="stat-num" id="mc-players"><span class="stat-spinner" aria-hidden="true"></span></strong> total players on the server
@@ -378,10 +401,10 @@
                 <img src="./img/xhclicker.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
               </span>
               <h3 class="project-title">xhClicker</h3>
-              <div class="tags"><span class="tag">Mod</span><span class="tag">Cookie Clicker</span></div>
+              <div class="tags"><span class="tag">Mod</span><span class="tag">Cookie Clicker</span><span class="tag">Automation</span></div>
             </div>
             <p class="project-desc">
-              An autoclicker mod for Cookie Clicker. It clicks the cookie, grabs golden cookies and reindeer, and buys buildings for you from a small panel you can toggle.
+              An autoclicker mod for Cookie Clicker. It clicks the cookie, grabs golden cookies and reindeer, and buys buildings for you.
             </p>
             <p class="workshop-count js-only" id="workshop-tag" aria-busy="true">
               <strong class="stat-num" id="workshop-count" style="--stat-width: 4.45ch"><span class="stat-spinner" aria-hidden="true"></span></strong> Steam subscribers
@@ -392,6 +415,29 @@
                 <svg class="icon project-link-end" aria-hidden="true"><use href="#i-chevron" /></svg>
               </a>
               <a class="project-link" href="https://github.com/xhvsh/xhclicker" target="_blank" rel="noopener noreferrer" aria-label="xhClicker repo, opens in new tab">
+                <img class="icon" src="./img/github.webp" alt="" aria-hidden="true" width="14" height="14" loading="lazy" /><span>Repo</span>
+                <svg class="icon project-link-end" aria-hidden="true"><use href="#i-chevron" /></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-head">
+              <span class="project-icon project-icon-soft">
+                <img src="./img/catfish-chess.svg" alt="" aria-hidden="true" width="44" height="44" loading="lazy" />
+              </span>
+              <h3 class="project-title">Catfish Chess</h3>
+              <div class="tags"><span class="tag">Stockfish</span><span class="tag">Chess</span><span class="tag">Automation</span></div>
+            </div>
+            <p class="project-desc">
+              Plays the chess app Checkmate for you, in every time control and on several accounts at once. Take over anytime, and see chats, leaderboards and replays in one dashboard.
+            </p>
+            <div class="project-actions">
+              <a class="project-link" href="https://github.com/xhvsh/catfish-chess/releases/latest" target="_blank" rel="noopener noreferrer" aria-label="Catfish Chess download, opens in new tab">
+                <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg><span>Download</span>
+                <svg class="icon project-link-end" aria-hidden="true"><use href="#i-chevron" /></svg>
+              </a>
+              <a class="project-link" href="https://github.com/xhvsh/catfish-chess" target="_blank" rel="noopener noreferrer" aria-label="Catfish Chess repo, opens in new tab">
                 <img class="icon" src="./img/github.webp" alt="" aria-hidden="true" width="14" height="14" loading="lazy" /><span>Repo</span>
                 <svg class="icon project-link-end" aria-hidden="true"><use href="#i-chevron" /></svg>
               </a>
